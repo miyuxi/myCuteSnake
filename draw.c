@@ -6,10 +6,10 @@ void draw_snake(Pc* pc) {
         int cnt = 1;
         while (q != NULL) {
                 if (cnt) {
-                        mvaddch(q->r, q->c, pc->head);
+                        mvaddch(q->r, q->c, pc->body.head);
                         cnt = 0;
                 } else {
-                        mvaddch(q->r, q->c, pc->tail);
+                        mvaddch(q->r, q->c, pc->body.tail);
                 }
                 q = q->next;
         }

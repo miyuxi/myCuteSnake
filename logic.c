@@ -2,7 +2,51 @@
 #include "main.h"
 #include <stdlib.h>
 
-void snake_move(Pc* pc, World* world, int food_r, int food_c) {
+void snakeInit(Pc* pc, int r, int c, Dir dir, Body body, DirKey dirKey) {
+        pc->dir = dir;
+        pc->body = body;
+        pc->queue.front = (Node*)malloc(sizeof(Node));
+        pc->queue.front->r = r;
+        pc->queue.front->c = c;
+        pc->dirKey = dirKey;
+
+        pc->queue.len = 1;
+        pc->point = 0;
+        pc->queue.rear = pc->queue.front;
+        pc->queue.front->next = NULL;
+}
+
+void snakeKeyBoard(Pc* pc, int ch) {
+        switch (ch) {
+        case 'q':
+                status = quit;
+                break;
+        case 'f':
+                status = stop;
+                break;
+        default:
+                if (ch == pc->dirKey.up) {
+                        if (pc->dir != down) {
+                                pc->dir = up;
+                        }
+                } else if (ch == pc->dirKey.down) {
+                        if (pc->dir != up) {
+                                pc->dir = down;
+                        }
+                } else if (ch == pc->dirKey.left) {
+                        if (pc->dir != right) {
+                                pc->dir = left;
+                        }
+                } else if (ch == pc->dirKey.right) {
+                        if (pc->dir != left) {
+                                pc->dir = right;
+                        }
+                }
+                break;
+        }
+}
+
+void snakeMove(Pc* pc, World* world) {
         int tmp_r = pc->queue.front->r;
         int tmp_c = pc->queue.front->c;
         switch (pc->dir) {
@@ -19,13 +63,13 @@ void snake_move(Pc* pc, World* world, int food_r, int food_c) {
                 tmp_c++;
                 break;
         }
-        if (check_ps(world, tmp_r, tmp_c)) {
+        if (checkPos(world, tmp_r, tmp_c)) {
                 Node* tmp_node = (Node*)malloc(sizeof(Node));
                 tmp_node->r = tmp_r;
                 tmp_node->c = tmp_c;
                 tmp_node->next = pc->queue.front;
                 pc->queue.front = tmp_node;
-                if (tmp_r == food_r && tmp_c == food_c) {
+                if (tmp_r == world->food_r && tmp_c == world->food_c) {
                         pc->queue.len++;
                         world->have_food = 0;
                 } else {
@@ -46,14 +90,14 @@ void snake_move(Pc* pc, World* world, int food_r, int food_c) {
         }
 }
 
-int check_ps(World* world, int y, int x) {
+int checkPos(World* world, int y, int x) {
         if (y < 1 || x < 1 || y > world->rows - 2 || x > world->cols - 2) {
                 return 0;
         }
         return 1;
 }
 
-void free_queue(Pc* pc) {
+void freeQueue(Pc* pc) {
         Node* p = pc->queue.front;
         Node* q = p->next;
         while (q != NULL) {
@@ -64,7 +108,7 @@ void free_queue(Pc* pc) {
         free(p);
 }
 
-void rand_food(World* world) {
+void randFood(World* world) {
         world->food_r = rand() % (world->rows - 2) + 1;
         world->food_c = rand() % (world->cols - 2) + 1;
 }

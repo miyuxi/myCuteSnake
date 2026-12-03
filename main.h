@@ -18,11 +18,18 @@ typedef struct {
 } LinkQueue;
 
 typedef struct {
-        Dir dir;
         char head;
         char tail;
+} Body;
+typedef struct {
+        char up, down, left, right;
+} DirKey;
+typedef struct {
+        Dir dir;
+        Body body;
         int point;
         LinkQueue queue;
+        DirKey dirKey;
 } Pc;
 
 typedef struct {

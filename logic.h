@@ -3,9 +3,11 @@
 
 #include "main.h"
 
-void snake_move(Pc* pc, World* world, int food_r, int food_c);
-int check_ps(World* world, int y, int x);
-void free_queue(Pc* pc);
-void rand_food(World* world);
+void snakeInit(Pc* pc, int r, int c, Dir dir, Body body, DirKey dirKey);
+void snakeKeyBoard(Pc* pc, int ch);
+void snakeMove(Pc* pc, World* world);
+int checkPos(World* world, int y, int x);
+void freeQueue(Pc* pc);
+void randFood(World* world);
 
 #endif
