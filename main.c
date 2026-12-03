@@ -78,6 +78,12 @@ int main() {
                         mvaddch(world.food_r, world.food_c, '!');
                         break;
                 case stop:
+                        erase();
+                        draw_box(&world);
+                        mvprintw(world.rows / 2, world.cols / 2 - 4,
+                                 "point: %d", pc.queue.len - 1);
+                        mvprintw(world.rows / 2 + 1, world.cols / 2 - 8,
+                                 "enter f to back");
                         if (ch == 'f') {
                                 status = game;
                         }
