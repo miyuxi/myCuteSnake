@@ -1,0 +1,32 @@
+#ifndef MAIN_H
+#define MAIN_H
+
+typedef enum { up, down, left, right } Dir;
+
+typedef struct Node {
+        int r, c;
+        struct Node* next;
+} Node;
+
+typedef struct {
+        Node* front;
+        Node* rear;
+        int len;
+} LinkQueue;
+
+typedef struct {
+        Dir dir;
+        char head;
+        char tail;
+        int point;
+        int flag;
+        LinkQueue queue;
+} Pc;
+
+typedef struct {
+        int rows, cols;
+        int have_food;
+        int food_r, food_c;
+} World;
+
+#endif
