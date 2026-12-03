@@ -9,6 +9,7 @@ extern Status status;
 typedef struct Node {
         int r, c;
         struct Node* next;
+        struct Node* last;
 } Node;
 
 typedef struct {
@@ -36,6 +37,7 @@ typedef struct {
         int rows, cols;
         int have_food;
         int food_r, food_c;
+        char** wall;
 } World;
 
 #endif

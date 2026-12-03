@@ -26,9 +26,10 @@ int main() {
         // DirKey key2 = {'i', 'k', 'j', 'l'};
         snakeInit(&pc1, 5, 5, right, body1, key1);
         // snakeInit(&pc2, 15, 15, right, body2, key2);
-        World world = {.have_food = 0, .food_r = 10, .food_c = 10};
+        World world;
+        worldInit(&world, 25, 50);
 
-        getmaxyx(stdscr, world.rows, world.cols);
+        // getmaxyx(stdscr, world.rows, world.cols);
 
         /*** game loop ***/
         while (1) {
@@ -76,14 +77,15 @@ int main() {
                                 break;
                         case 'r':
                                 status = game;
-                                freeQueue(&pc1);
+                                freePc(&pc1);
                                 snakeInit(&pc1, 5, 5, right, body1, key1);
                                 break;
                         }
                         break;
                 case quit:
                         endwin();
-                        freeQueue(&pc1);
+                        freePc(&pc1);
+                        freeWorld(&world);
                         // freeQueue(&pc2);
                         return 0;
                 }
