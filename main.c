@@ -21,17 +21,21 @@ typedef struct {
         char tail;
         int point;
         int flag;
-        int have_food;
         LinkQueue queue;
 } Pc;
 
-void snake_move(Pc* pc, int food_r, int food_c);
-int check_ps(int y, int x);
-void draw_snake(Pc* pc);
-void draw_box();
-void rand_food(int* r, int* c);
+typedef struct {
+        int rows, cols;
+        int have_food;
+} World;
 
-int rows, cols;
+void snake_move(Pc* pc, World* world, int food_r, int food_c);
+int check_ps(World* world, int y, int x);
+void draw_snake(Pc* pc);
+void draw_box(World* world);
+void rand_food(World* world, int* r, int* c);
+
+// int rows, cols;
 
 int main() {
         srand((unsigned)time(NULL));
@@ -42,15 +46,18 @@ int main() {
         nodelay(stdscr, TRUE);
         curs_set(0);
 
-        getmaxyx(stdscr, rows, cols);
-
         int ch = -1;
-        Pc pc = {.dir = right,
-                 .head = '@',
-                 .tail = 'o',
-                 .point = 0,
-                 .flag = 1,
-                 .have_food = 0};
+        Pc pc = {
+            .dir = right,
+            .head = '@',
+            .tail = 'o',
+            .point = 0,
+            .flag = 1,
+        };
+        World world = {.have_food = 0};
+
+        getmaxyx(stdscr, world.rows, world.cols);
+
         pc.queue.front = (Node*)malloc(sizeof(Node));
         pc.queue.rear = pc.queue.front;
         pc.queue.len = 1;
@@ -91,13 +98,13 @@ int main() {
                         break;
                 }
                 if (!is_stop) {
-                        snake_move(&pc, food_r, food_c);
+                        snake_move(&pc, &world, food_r, food_c);
                         clear();
-                        draw_box();
+                        draw_box(&world);
                         draw_snake(&pc);
-                        if (!pc.have_food) {
-                                rand_food(&food_r, &food_c);
-                                pc.have_food = 1;
+                        if (!world.have_food) {
+                                rand_food(&world, &food_r, &food_c);
+                                world.have_food = 1;
                         }
                         mvaddch(food_r, food_c, '!');
                 }
@@ -105,15 +112,16 @@ int main() {
 
         clear();
         nodelay(stdscr, FALSE);
-        draw_box();
-        mvprintw(rows / 2, cols / 2 - 4, "point: %d", pc.queue.len - 1);
+        draw_box(&world);
+        mvprintw(world.rows / 2, world.cols / 2 - 4, "point: %d",
+                 pc.queue.len - 1);
         getch();
 
         endwin();
         return 0;
 }
 
-void snake_move(Pc* pc, int food_r, int food_c) {
+void snake_move(Pc* pc, World* world, int food_r, int food_c) {
         int tmp_r = pc->queue.front->r;
         int tmp_c = pc->queue.front->c;
         switch (pc->dir) {
@@ -130,7 +138,7 @@ void snake_move(Pc* pc, int food_r, int food_c) {
                 tmp_c++;
                 break;
         }
-        if (check_ps(tmp_r, tmp_c)) {
+        if (check_ps(world, tmp_r, tmp_c)) {
                 Node* tmp_node = (Node*)malloc(sizeof(Node));
                 tmp_node->r = tmp_r;
                 tmp_node->c = tmp_c;
@@ -138,7 +146,7 @@ void snake_move(Pc* pc, int food_r, int food_c) {
                 pc->queue.front = tmp_node;
                 if (tmp_r == food_r && tmp_c == food_c) {
                         pc->queue.len++;
-                        pc->have_food = 0;
+                        world->have_food = 0;
                 } else {
                         Node* q = pc->queue.front;
                         while (q->next->next != NULL) {
@@ -157,8 +165,8 @@ void snake_move(Pc* pc, int food_r, int food_c) {
         }
 }
 
-int check_ps(int y, int x) {
-        if (y < 1 || x < 1 || y > rows - 2 || x > cols - 2) {
+int check_ps(World* world, int y, int x) {
+        if (y < 1 || x < 1 || y > world->rows - 2 || x > world->cols - 2) {
                 return 0;
         }
         return 1;
@@ -178,18 +186,18 @@ void draw_snake(Pc* pc) {
         }
 }
 
-void draw_box() {
-        for (int i = 0; i < cols; ++i) {
+void draw_box(World* world) {
+        for (int i = 0; i < world->cols; ++i) {
                 mvprintw(0, i, "#");
-                mvprintw(rows - 1, i, "#");
+                mvprintw(world->rows - 1, i, "#");
         }
-        for (int i = 0; i < rows; ++i) {
+        for (int i = 0; i < world->rows; ++i) {
                 mvprintw(i, 0, "#");
-                mvprintw(i, cols - 1, "#");
+                mvprintw(i, world->cols - 1, "#");
         }
 }
 
-void rand_food(int* r, int* c) {
-        *r = rand() % (rows - 2) + 1;
-        *c = rand() % (cols - 2) + 1;
+void rand_food(World* world, int* r, int* c) {
+        *r = rand() % (world->rows - 2) + 1;
+        *c = rand() % (world->cols - 2) + 1;
 }
