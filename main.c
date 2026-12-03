@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <time.h>
 
+Status status = game;
+
 int main() {
         /*** init ***/
         srand((unsigned)time(NULL));
@@ -21,7 +23,6 @@ int main() {
             .head = '@',
             .tail = 'o',
             .point = 0,
-            .flag = 1,
         };
         World world = {.have_food = 0, .food_r = 10, .food_c = 10};
 
@@ -34,17 +35,15 @@ int main() {
         pc.queue.front->c = 5;
         pc.queue.front->next = NULL;
 
-        Status status = game;
-
         /*** game loop ***/
-        while (pc.flag) {
+        while (1) {
                 timeout(100);
                 ch = getch();
                 switch (status) {
                 case game:
                         switch (ch) {
                         case 'q':
-                                pc.flag = 0;
+                                status = quit;
                                 break;
                         case 'w':
                                 if (pc.dir != down)
@@ -83,20 +82,22 @@ int main() {
                                 status = game;
                         }
                         break;
+                case fail:
+                        erase();
+                        draw_box(&world);
+                        mvprintw(world.rows / 2, world.cols / 2 - 4,
+                                 "point: %d", pc.queue.len - 1);
+                        mvprintw(world.rows / 2 + 1, world.cols / 2 - 8,
+                                 "enter q to quit");
+                        if (ch == 'q') {
+                                status = quit;
+                        }
+                        break;
+                case quit:
+                        endwin();
+                        free_queue(&pc);
+                        return 0;
                 }
                 refresh();
         }
-
-        clear();
-        draw_box(&world);
-        mvprintw(world.rows / 2, world.cols / 2 - 4, "point: %d",
-                 pc.queue.len - 1);
-        mvprintw(world.rows / 2 + 1, world.cols / 2 - 8, "enter q to quit");
-        do {
-                ch = getch();
-        } while (ch != 'q');
-
-        endwin();
-        free_queue(&pc);
-        return 0;
 }

@@ -3,7 +3,8 @@
 
 typedef enum { up, down, left, right } Dir;
 
-typedef enum { game, stop } Status;
+typedef enum { game, stop, fail, quit } Status;
+extern Status status;
 
 typedef struct Node {
         int r, c;
@@ -21,7 +22,6 @@ typedef struct {
         char head;
         char tail;
         int point;
-        int flag;
         LinkQueue queue;
 } Pc;
 

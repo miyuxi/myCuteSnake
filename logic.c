@@ -1,4 +1,5 @@
 #include "logic.h"
+#include "main.h"
 #include <stdlib.h>
 
 void snake_move(Pc* pc, World* world, int food_r, int food_c) {
@@ -32,7 +33,7 @@ void snake_move(Pc* pc, World* world, int food_r, int food_c) {
                         while (q->next->next != NULL) {
                                 if (tmp_r == q->next->r &&
                                     tmp_c == q->next->c) {
-                                        pc->flag = 0;
+                                        status = fail;
                                 }
                                 q = q->next;
                         }
@@ -41,7 +42,7 @@ void snake_move(Pc* pc, World* world, int food_r, int food_c) {
                         pc->queue.rear->next = NULL;
                 }
         } else {
-                pc->flag = 0;
+                status = fail;
         }
 }
 
