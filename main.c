@@ -1,6 +1,6 @@
-#include "main.h"
-#include "draw.h"
-#include "logic.h"
+#include "game/main.h"
+#include "game/draw.h"
+#include "game/logic.h"
 #include <ncurses.h>
 #include <stdlib.h>
 #include <time.h>
@@ -79,6 +79,7 @@ int main() {
                                 status = game;
                                 freePc(&pc1);
                                 snakeInit(&pc1, 5, 5, right, body1, key1);
+                                randFood(&world);
                                 break;
                         }
                         break;
