@@ -34,41 +34,42 @@ int main() {
         pc.queue.front->c = 5;
         pc.queue.front->next = NULL;
 
-        int is_stop = 0;
+        Status status = game;
 
         /*** game loop ***/
         while (pc.flag) {
                 timeout(100);
                 ch = getch();
-                switch (ch) {
-                case 'q':
-                        pc.flag = 0;
-                        break;
-                case 'w':
-                        if (pc.dir != down)
-                                pc.dir = up;
-                        break;
-                case 'a':
-                        if (pc.dir != right)
-                                pc.dir = left;
-                        break;
-                case 's':
-                        if (pc.dir != up)
-                                pc.dir = down;
-                        break;
-                case 'd':
-                        if (pc.dir != left)
-                                pc.dir = right;
-                        break;
-                case 'f':
-                        is_stop = !is_stop;
-                        break;
-                default:
-                        break;
-                }
-                if (!is_stop) {
+                switch (status) {
+                case game:
+                        switch (ch) {
+                        case 'q':
+                                pc.flag = 0;
+                                break;
+                        case 'w':
+                                if (pc.dir != down)
+                                        pc.dir = up;
+                                break;
+                        case 'a':
+                                if (pc.dir != right)
+                                        pc.dir = left;
+                                break;
+                        case 's':
+                                if (pc.dir != up)
+                                        pc.dir = down;
+                                break;
+                        case 'd':
+                                if (pc.dir != left)
+                                        pc.dir = right;
+                                break;
+                        case 'f':
+                                status = stop;
+                                break;
+                        default:
+                                break;
+                        }
                         snake_move(&pc, &world, world.food_r, world.food_c);
-                        clear();
+                        erase();
                         draw_box(&world);
                         draw_snake(&pc);
                         if (!world.have_food) {
@@ -76,16 +77,26 @@ int main() {
                                 world.have_food = 1;
                         }
                         mvaddch(world.food_r, world.food_c, '!');
+                        break;
+                case stop:
+                        if (ch == 'f') {
+                                status = game;
+                        }
+                        break;
                 }
+                refresh();
         }
 
         clear();
-        nodelay(stdscr, FALSE);
         draw_box(&world);
         mvprintw(world.rows / 2, world.cols / 2 - 4, "point: %d",
                  pc.queue.len - 1);
-        getch();
+        mvprintw(world.rows / 2 + 1, world.cols / 2 - 8, "enter q to quit");
+        do {
+                ch = getch();
+        } while (ch != 'q');
 
         endwin();
+        free_queue(&pc);
         return 0;
 }

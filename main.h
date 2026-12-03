@@ -3,6 +3,8 @@
 
 typedef enum { up, down, left, right } Dir;
 
+typedef enum { game, stop } Status;
+
 typedef struct Node {
         int r, c;
         struct Node* next;

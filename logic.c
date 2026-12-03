@@ -52,6 +52,17 @@ int check_ps(World* world, int y, int x) {
         return 1;
 }
 
+void free_queue(Pc* pc) {
+        Node* p = pc->queue.front;
+        Node* q = p->next;
+        while (q != NULL) {
+                free(p);
+                p = q;
+                q = p->next;
+        }
+        free(p);
+}
+
 void rand_food(World* world) {
         world->food_r = rand() % (world->rows - 2) + 1;
         world->food_c = rand() % (world->cols - 2) + 1;
