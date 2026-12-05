@@ -2,13 +2,13 @@
 #include "main.h"
 #include <stdlib.h>
 
-void snakeInit(Pc* pc, int r, int c, Dir dir, Body body, DirKey dirKey) {
+void snakeInit(Pc* pc, int r, int c, Dir dir, Body body, KeyBind* key_bind) {
         pc->dir = dir;
         pc->body = body;
         pc->queue.front = (Node*)malloc(sizeof(Node));
         pc->queue.front->r = r;
         pc->queue.front->c = c;
-        pc->dirKey = dirKey;
+        pc->keyBind = key_bind;
 
         pc->queue.len = 1;
         pc->point = 0;
@@ -17,32 +17,36 @@ void snakeInit(Pc* pc, int r, int c, Dir dir, Body body, DirKey dirKey) {
         pc->queue.front->last = NULL;
 }
 
-void snakeKeyBoard(Pc* pc, int ch) {
-        switch (ch) {
-        case 'q':
+void snakeKeyBoard(Pc* pc, Key key) {
+        switch (key) {
+        case key_quit:
                 status = quit;
                 break;
-        case 'f':
+        case key_stop:
                 status = stop;
                 break;
-        default:
-                if (ch == pc->dirKey.up) {
-                        if (pc->dir != down) {
-                                pc->dir = up;
-                        }
-                } else if (ch == pc->dirKey.down) {
-                        if (pc->dir != up) {
-                                pc->dir = down;
-                        }
-                } else if (ch == pc->dirKey.left) {
-                        if (pc->dir != right) {
-                                pc->dir = left;
-                        }
-                } else if (ch == pc->dirKey.right) {
-                        if (pc->dir != left) {
-                                pc->dir = right;
-                        }
+        case key_up:
+                if (pc->dir != dir_down) {
+                        pc->dir = dir_up;
                 }
+                break;
+        case key_down:
+                if (pc->dir != dir_up) {
+                        pc->dir = dir_down;
+                }
+                break;
+        case key_left:
+                if (pc->dir != dir_right) {
+                        pc->dir = dir_left;
+                }
+                break;
+        case key_right:
+                if (pc->dir != dir_left) {
+                        pc->dir = dir_right;
+                }
+                break;
+        case key_null:
+        default:
                 break;
         }
 }
@@ -51,21 +55,19 @@ void snakeMove(Pc* pc, World* world) {
         int tmp_r = pc->queue.front->r;
         int tmp_c = pc->queue.front->c;
         switch (pc->dir) {
-        case up:
+        case dir_up:
                 tmp_r--;
                 break;
-        case down:
+        case dir_down:
                 tmp_r++;
                 break;
-        case left:
+        case dir_left:
                 tmp_c--;
                 break;
-        case right:
+        case dir_right:
                 tmp_c++;
                 break;
         }
-        clearWall(world);
-        addWall(pc, world);
         if (checkPos(world, tmp_r, tmp_c) && !world->wall[tmp_r][tmp_c]) {
                 Node* tmp_node = (Node*)malloc(sizeof(Node));
                 tmp_node->r = tmp_r;
@@ -85,6 +87,51 @@ void snakeMove(Pc* pc, World* world) {
         } else {
                 status = fail;
         }
+}
+
+int aiControl(Pc* pc, World* world) {
+        Dir dirs[] = {dir_up, dir_down, dir_left, dir_right};
+        Key dirkeys[] = {key_up, key_down, key_left, key_right};
+        int dr = pc->queue.front->r - world->food_r;
+        int dc = pc->queue.front->c - world->food_c;
+        for (int i = 0; i < 4; ++i) {
+                switch (dirs[i]) {
+                case dir_up:
+                        if (pc->dir == dir_down) {
+                                continue;
+                        }
+                        if (dr <= 0) {
+                                continue;
+                        }
+                        break;
+                case dir_down:
+                        if (pc->dir == dir_up) {
+                                continue;
+                        }
+                        if (dr >= 0) {
+                                continue;
+                        }
+                        break;
+                case dir_left:
+                        if (pc->dir == dir_right) {
+                                continue;
+                        }
+                        if (dc <= 0) {
+                                continue;
+                        }
+                        break;
+                case dir_right:
+                        if (pc->dir == dir_left) {
+                                continue;
+                        }
+                        if (dc >= 0) {
+                                continue;
+                        }
+                        break;
+                }
+                return dirkeys[i];
+        }
+        return key_null;
 }
 
 int checkPos(World* world, int y, int x) {
@@ -142,4 +189,16 @@ void clearWall(World* world) {
                         world->wall[i][j] = 0;
                 }
         }
+}
+
+Key switchInput(Pc* pc, int input) {
+        int i = 0;
+        while (pc->keyBind[i].key != key_null) {
+                if (input == pc->keyBind[i].input) {
+                        return pc->keyBind[i].key;
+                }
+
+                i++;
+        }
+        return key_null;
 }
